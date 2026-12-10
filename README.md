@@ -15,7 +15,7 @@ Level 0 → Level 1
 2. Enumeration (What I Checked)
 ```bash
 ssh bandit0@bandit.labs.overthewire.org -p 2220
-ls -la
+ls -la'''
 
 3.Solution
 
@@ -31,14 +31,14 @@ Level 1 → Level 2
 Read the password stored in a file named - (dashed filename) inside the home directory.
 
 2. Enumeration (What I Checked)
-bash
+'''bash
 ls -la
-
+'''
 Observation: A file named - exists, but running cat - hangs because Linux interprets a standalone - as standard input (stdin).
 
 3. Solution
-bash
-cat ./-
+'''bash
+cat ./-'''
 Output: [REDACTED]
 
 4. Key Takeaway
@@ -49,13 +49,14 @@ Level 2 → Level 3
 Read the password stored in a file containing spaces and leading dashes in its name (--spaces in this filename--).
 
 2. Enumeration (What I Checked)
-bash
-ls -la
+'''bash
+ls -la'''
 observation: Running cat without quotes splits words at every space, while leading -- characters are interpreted as command-line options.
 
 3. Solution
-bash
+'''bash
 cat ./"--spaces in this filename--"
+'''
 Output: [REDACTED]
 
 4. Key Takeaway
@@ -66,15 +67,15 @@ Level 3 → Level 4
 1. Objective
 Find and read the password hidden inside the inhere directory.
 2. Enumeration (What I Checked)
-bash
+'''bash
 cd inhere
 ls
-ls -la
+ls -la'''
 Observation: Standard ls showed an empty directory, while ls -la revealed a hidden file starting with a dot (...Hiding-From-You).
 
 3. Solution
-bash
-cat ./...Hiding-From-You
+'''bash
+cat ./...Hiding-From-You'''
 Output: [REDACTED]
 
 4. Key Takeaway
