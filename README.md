@@ -18,8 +18,8 @@ ssh bandit0@bandit.labs.overthewire.org -p 2220
 ls -la'''
 
 3.Solution
-
-cat readme
+'''bash
+cat readme '''
 Output: [REDACTED]
 
 4. Key Takeaway
