@@ -280,6 +280,73 @@ cat data.txt | tr 'A-Za-z' 'N-ZA-Mn-za-m'
 Use code with caution.
 
 @learned
-
 • Character Translation (tr): Used tr via a pipe to map the first half of the alphabet (A-M, a-m) to the second half (N-Z, n-z) and vice versa.
 • Symmetric Ciphers: Since the English alphabet has 26 letters, shifting by 13 twice returns the original text—so the same command both encodes and decodes ROT13.
+
+
+
+
+🎯 **level 12 > level 13 **
+The Mission: Navigate a read-only environment to decode a hex-encoded payload (data.txt) buried beneath multiple alternating layers of compression (gzip, bzip2, and tar) to retrieve the credentials for Level 13.
+
+🧰 Technical Arsenal & Skills
+
+
+Skill Domain	Tools Used	Practical Application
+Environment Hygiene
+	mkdir, cp, rm	Isolating payloads inside /tmp to bypass read-only directory limits
+Binary Forensics
+	xxd, file	Reversing ASCII hexdumps and inspecting magic bytes instead of trusting file names
+Archive Extraction
+	gzip, bzip2, tar	Unpacking nested, multi-format compression layers systematically
+
+🧰 Technical Arsenal & SkillsExport to Sheets
+
+🚀 Step-by-Step Execution
+
+
+🔹 Phase 1: Workspace Isolation
+
+Since the home directory restricts write permissions, I spun up an isolated sandbox inside /tmp to safely manipulate the payload without cluttering shared system folders.
+bash
+mkdir -p /tmp/alexis
+cp ~/data.txt /tmp/alexis
+cd /tmp/alexis
+ 
+🔹 Phase 2: Hexdump Reversal
+
+Viewing data.txt revealed a formatted hexdump rather than readable text. I converted the hex back into its raw binary state using xxd:
+bash
+xxd -r data.txt > raw_payload
+ 
+
+🔹 Phase 3: Peeling Back the Compression Layers
+
+Using file to inspect the underlying magic bytes, I discovered the binary was wrapped in a recurring loop of gzip, bzip2, and tar archives. I unpacked each layer iteratively:
+bash
+# 1️⃣ Identify the true file signature
+file raw_payload
+
+# 2️⃣ Decompress Gzip (explicit .gz extension required)
+mv raw_payload payload.gz && gzip -d payload.gz
+
+# 3️⃣ Decompress Bzip2
+bzip2 -d payload
+
+# 4️⃣ Extract Tar archive
+tar -xf payload.out
+
+💡 Pro Tip: Linux decompression utilities behave differently—gzip enforces strict file extensions (.gz), whereas tar reads file headers directly. Checking file after every single step prevented syntax roadblocks.
+
+🔹 Phase 4: Flag Retrieval & Cleanup
+
+Once the final layer resolved into plain ASCII text, I extracted the key and wiped my temporary workspace to maintain clean system hygiene:
+bash
+cat data_final.txt
+rm -rf /tmp/lvl12_workspace
+
+
+🧠 Engineering Takeaways for Real-World Security
+
+• Header Verification Over Extensions: Malware and obfuscated payloads frequently mask or strip file extensions; relying on magic bytes (file) is essential in incident response.
+• Automation Mindset: Manually unwrapping nested layers demonstrates why Bash scripting (while loops) is critical for scaling repetitive forensic tasks.
