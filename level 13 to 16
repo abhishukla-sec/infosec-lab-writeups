@@ -1,0 +1,84 @@
+OverTheWire Bandit Walkthrough (Levels 13 → 16)
+
+Notes and commands from my progression starting at Level 13 up to retrieving the Level 16 (bandit16) password in the OverTheWire Bandit wargame. This walkthrough covers SSH key-based authentication, file permission hardening, raw TCP socket communication, and SSL/TLS encrypted data submission.
+Note: All level passwords and private keys are redacted ([REDACTED]) per OverTheWire rules.
+
+Summary
+
+
+Transition	Focus Area	Commands Used
+Level 13 → 14
+	SSH private key login & file permissions	scp, chmod, ssh
+Level 14 → 15
+	Submitting credentials to a local TCP port	cat, nc
+Level 15 → 16
+	Sending data over an SSL/TLS connection	echo, openssl
+
+SummaryExport to Sheets
+
+Environment Tip: Linux Terminal vs. PowerShell
+
+While it is possible to complete the initial SSH key setup using Windows PowerShell (icacls), I recommend working from a native Linux terminal (or WSL) for these levels. Linux handles Unix file permissions (chmod 600), standard piping (|), and SSL/TLS socket tools (openssl s_client) out of the box—saving significant time and avoiding permission syntax overhead when transmitting data to encrypted servers.
+
+Level 13 → Level 14: SSH Private Key Login
+
+Goal: Log in as bandit14 using the sshkey.private file located in bandit13's home directory, then retrieve the password stored in /etc/bandit_pass/bandit14.
+
+Steps & Troubleshooting
+
+1. Checking the server environment:
+I found sshkey.private in the home directory, but trying to SSH directly into localhost from inside the server failed because loopback SSH connections are disabled. Running chmod directly on the server also returned Operation not permitted since the file is owned by bandit14.
+2. Copying the key to my local machine:
+From my local Linux terminal, I downloaded the key using scp on port 2220:bash
+scp -P 2220 bandit13@bandit.labs.overthewire.org:sshkey.private .
+.
+3. Locking down file permissions:
+SSH refuses to authenticate with a private key if other local users can read it (UNPROTECTED PRIVATE KEY FILE). I restricted access to owner-only:bash
+chmod 600 sshkey.private
+.
+(Note: If using Windows PowerShell instead, you would need to strip inheritance and grant read-only access via icacls.)
+4. Connecting to bandit14:
+Using -i to pass the identity file and -p 2220 for the custom port, I logged into bandit14:bash
+ssh -i sshkey.private bandit14@bandit.labs.overthewire.org -p 2220
+.
+5. Retrieving the bandit14 password:
+Once inside the bandit14 shell, I read the password file needed to solve the next level's challenge:bash
+cat /etc/bandit_pass/bandit14
+# [REDACTED_BANDIT14_PASSWORD]
+.
+Takeaway: Private SSH keys act as cryptographic credentials, so SSH enforces strict 600 (owner read/write only) permissions before allowing authentication.
+
+Level 14 → Level 15: Plaintext Local Socket Submission
+
+Goal: Submit the bandit14 password to a local service listening on localhost port 30000 to get the password for bandit15.
+
+Steps
+
+I piped the contents of the password file directly into nc (netcat) connected to localhost on port 30000:
+bash
+cat /etc/bandit_pass/bandit14 | nc localhost 30000
+.
+Output:
+text
+Correct!
+[REDACTED_BANDIT15_PASSWORD]
+.
+Takeaway: nc is a fast, lightweight tool for interacting with raw TCP ports and piping text directly to local network services.
+
+Level 15 → Level 16: SSL/TLS Encrypted Submission
+
+Goal: Submit the bandit15 password to localhost port 30001 over an SSL/TLS encrypted connection to unlock the password for Level 16 (bandit16).
+
+Steps
+
+Standard nc fails on port 30001 because the service expects an SSL/TLS handshake rather than plaintext. Using a Linux terminal with openssl s_client makes sending encrypted data straightforward.
+One important detail: when piping echo into openssl, echo sends an End-of-File (EOF) signal immediately after outputting the password, which causes openssl to drop the connection before receiving the server's reply. Adding the -ign_eof flag keeps the TLS session open long enough to capture the response:
+bash
+echo "[REDACTED_BANDIT15_PASSWORD]" | openssl s_client -connect localhost:30001 -ign_eof
+.
+Output:
+text
+Correct!
+[REDACTED_BANDIT16_PASSWORD]
+.
+Takeaway: openssl s_client serves as an encrypted alternative to netcat for SSL/TLS services, and -ign_eof is essential when piping automated input so the connection remains open for the server's response.
