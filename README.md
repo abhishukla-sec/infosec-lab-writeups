@@ -4,8 +4,7 @@ Platform: OverTheWire Wargames
 Category: Linux Fundamentals & Command Line
 Environment: Kali Linux VM
 OpSec Note: All level passwords/flags are intentionally `[REDACTED]` in accordance with community guidelines and operational security best practices.
-
-
+ 
 -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ## Level 0 → Level 1
 -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
