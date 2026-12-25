@@ -6,9 +6,9 @@ Environment: Kali Linux VM
 OpSec Note: All level passwords/flags are intentionally `[REDACTED]` in accordance with community guidelines and operational security best practices.
 
 
-
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ## Level 0 → Level 1
-
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 1. Objective
 > Connect to the OverTheWire Bandit server via SSH and read the password stored in the `readme` file inside the home directory.
 
@@ -114,7 +114,7 @@ cd inhere
 file ./*
 cat ./-file07
 ```
-# Output: <REDACTED_PASSWORD>
+Output: <REDACTED_PASSWORD>
  
 
 @learned
